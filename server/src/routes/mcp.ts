@@ -5,7 +5,7 @@
  * served the cut HealerBot admin panel. They are parked, not removed: the code
  * stays mounted and compiling so a future decision can re-activate it, but no
  * UI surface reaches these endpoints anymore. Since 2026-09-13 every route on
- * this router requires a valid JWT with manager rank or higher (401/403 otherwise).
+ * this router requires a valid JWT with manager rank or higher (401/403 otherwise). Authenticated managers are also denied until reviewed.
  *
  * MCP & Self-Healing Diagnostics API Routes (parked)
  *
@@ -26,6 +26,11 @@ export const mcpRouter = Router()
 // Parked admin surface: every route requires an authenticated manager-or-higher JWT.
 // (Owner decision 2026-09-13: put the unauthenticated /api/mcp/* routes behind auth.)
 mcpRouter.use(requireAuth, requireRole('manager'))
+
+// This legacy surface remains mounted but fails closed pending capability and data-scope review.
+mcpRouter.use((_req: Request, res: Response) => {
+  res.status(403).json({ error: 'Legacy MCP disabled pending safety review', code: 'MCP_DISABLED' })
+})
 
 // MCP Tool Discovery
 mcpRouter.get('/tools', (_req: Request, res: Response) => {
