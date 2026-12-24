@@ -20,3 +20,6 @@ This is a prospective release checklist, not an assertion of current production 
 | Release | Link exact source and dependency versions to artifact hash, test results, known gaps and safe launch shortcut. Do not present an earlier verified package as current native acceptance. |
 
 No clinical procedure or policy is changed by this plan. Any clinical policy decisions need authorized professional review. Validation must precede release. Use automated tests for data invariants and actual computer-use review for changed UI, preserving evidence from unchanged passing tests.
+
+## CI gate observed Dec 24 UTC
+[Security Audit](https://github.com/ShadowWalkerNC/ShorelineOps/actions/runs/51495324204) failed the server production dependency audit. The workflow reported one high-severity dependency advisory group and one moderate group; the root-package audit job was cancelled, not passed. Review targeted lockfile updates with compatibility tests on the legacy adapter and rerun the affected audit only. Do not blanket-force dependency upgrades, suppress findings, or interpret the native architecture plan as a remedy for legacy dependency findings.
