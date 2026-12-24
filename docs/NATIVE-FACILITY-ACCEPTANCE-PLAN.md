@@ -1,0 +1,22 @@
+# Native facility acceptance plan
+
+This is a prospective release checklist, not an assertion of current production capabilities. Preserve the existing verified legacy/headless tests and rerun only impacted paths. Until accepted, no clinical deployment, real resident data, or network exposure. Use a disposable facility and invented records.
+
+## Architecture and migration gates
+- Document the shared Rust domain, native host, client/device adapters and eventual CLI/MCP access. Distinguish completed, in progress, and planned features.
+- Reconcile local work through a reviewed, isolated source snapshot before building; retain existing verified artifact identities and rollback paths. Keep legacy and native service/profile data separate.
+- Bind each API/CLI/MCP operation to explicit capabilities, authenticated facility and appropriate unit scope; use minimal output for each role. Default deny unavailable features. No alternate authorization path.
+
+## Repeatable synthetic acceptance matrix
+| Area | Acceptance |
+|---|---|
+| Setup and login | Create disposable facility, assigned users and units; complete onboarding, login, logout and role changes; deny stale or absent sessions. |
+| Role, facility and unit isolation | Each staff role accesses only authorized records and operations; different fictional units and facilities cannot cross boundaries. Verify list, detail, search, updates, exports, audit, and print paths. |
+| Meal planning and paper flow | Use synthetic residents and versioned menu/recipe/diet fixtures. Verify prep, tray, print, returned choices, authorized review and release against current inputs. If source data changes before release, hold and require explicit reconsideration. Preserve history and costs against approved snapshots. |
+| Save, edit, delete, reopen | Confirm persistence across restart, safe validation, concurrency, retry after lost response, and distinguish pending/confirmed/conflict states. |
+| Multi-device | Test distinct enrolled devices, independent role-scoped sessions, revocation, secure transport and shared host identity; no production network setup as part of QA. |
+| CLI/MCP | Confirm least privilege and policy parity with the native client, no mock or alternate executor assumed. Unfinished operations remain unavailable. |
+| Visual/UI | Test real installed review app with synthetic data at desktop/tablet/mobile sizes and keyboard navigation, checking clear status, form errors, readable print previews and every changed workflow. |
+| Release | Link exact source and dependency versions to artifact hash, test results, known gaps and safe launch shortcut. Do not present an earlier verified package as current native acceptance. |
+
+No clinical procedure or policy is changed by this plan. Any clinical policy decisions need authorized professional review. Validation must precede release. Use automated tests for data invariants and actual computer-use review for changed UI, preserving evidence from unchanged passing tests.
