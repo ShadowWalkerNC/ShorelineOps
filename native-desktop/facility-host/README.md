@@ -1,8 +1,57 @@
-# ShorelineOps facility host foundation
+# ShorelineOps facility host
 
-This Rust executable initializes an empty SQLite database and exposes health
-and facility setup status on IPv4 loopback. SQLx bundles SQLite into the build. A running
-host needs neither Node.js nor a separate database service.
+This local review build serves a single facility on IPv4 loopback. SQLx bundles
+SQLite. Use disposable synthetic data only. The database is the isolation
+boundary for one tenant and one site. It must never be shared across facilities.
+There is no hosted tenant router or LAN enrollment in this build.
+
+## Access and session checks
+
+The initial administrator provisions staff. Enter one exact wing label or enter
+`*` explicitly to authorize the whole site. A blank assignment is refused.
+The desktop starts with a blank field. When creating staff via the API, a
+site-wide assignment requires both `unit_scope` set to `*` and
+`confirm_site_wide` set to true. Older clients that supplied an automatic
+asterisk must be upgraded. The host maps labels to persistent wing IDs. Only site-wide accounts can establish
+new wings when authorized to create staff or residents. A wing grant cannot
+authorize staff management, global audit access or changes to shared recipes.
+Shared recipe reads remain available. The dietitian role is still required for
+clinical verification and paper ticket review.
+
+Resident reads and changes use the authenticated assignment. Lists omit
+out-of-scope rows. Direct requests outside a wing return 403. A scoped packet
+contains active residents in the assigned wing only. Staff can access it only
+when every ticket's original and current wing match their assignment. This
+includes printing, paper returns, reviews and kitchen totals. Mixed packets
+and tickets without a recorded original wing require site-wide access.
+
+The host validates each session and its site and tenant inside the operation's
+transaction. Sign-out revokes one session. A site-wide administrator can
+deactivate another staff account with `POST /api/v1/staff/{id}/deactivate`.
+Deactivation, password changes and grant changes invalidate all existing
+sessions for that account. A desktop clears cached work on the next signed-in
+request returning 401. There is no remote screen lock for an idle desktop.
+
+## Migration limits
+
+Schema 6 upgrades versions 1 through 3 and 5 transactionally. The separate
+v4 review schema is unsupported. All old sessions are revoked. Legacy
+wildcard staff cannot sign in until reviewed, except the active initial
+administrator identified by the successful setup audit event. If this
+identity cannot be verified and no authorized administrator is available,
+stop the migration pilot and follow the facility's recovery process.
+
+A site administrator can find held accounts through `GET /api/v1/staff`
+using `scope_review_required`. The desktop lists the hold. Review is API-only.
+Use `POST /api/v1/staff/{id}/review-scope` for another active, held account.
+The body must include a specific `unit_scope` (one wing or an explicitly
+approved `*`) and a short `reason` without patient details. The server records
+the decision and revokes old sessions. A review does not change a role,
+reactivate an account, approve a diet or replace qualified human signoff.
+Check exact wing mappings with the facility before any operational migration.
+Legacy resident labels of `*` and blank labels stay unmapped. Legacy tickets
+remain in history without inferring their print-time wing from today's census.
+Do not use an operational database for acceptance testing.
 
 From the repository root, with Rust 1.95 or later and the platform C build tools:
 
@@ -55,12 +104,12 @@ shorelineops-facility-host --data-dir "$facility_data"
 ```
 
 Initialization records the facility name and UTC creation time. Subsequent
-initialization attempts fail and preserve the original record. Opening a v1
-native database upgrades it to v2 transactionally. Keep a stopped-host copy of
-the data directory before trying a new build with existing data.
+initialization attempts fail and preserve the original record. Keep a stopped-host
+copy of the test data directory before trying a new build.
 
 `GET /api/v1/setup` returns `{"facility_initialized":false}` on an empty host or
 `{"facility_initialized":true}` after initialization. This endpoint reports the
 presence of the facility record. Keep the data directory under OS access controls
 and use synthetic data until identity, clinical workflows and recovery are ready.
-Desktop-driven setup and managed backup and restore are upcoming release work.
+The desktop supports initial administrator setup. Managed backup and restore
+still require acceptance.
