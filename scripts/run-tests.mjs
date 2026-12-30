@@ -42,3 +42,4 @@ const cases = readdirSync(dist).filter(name => name.endsWith('.test.js') && !['s
 // suite. A busy workstation must not lose its remaining checks after 10 minutes.
 for (const name of cases) run(['--test', path.join(dist, name)], directory, env, 180_000)
 run(['--test', path.join(root, 'desktop', 'backend.test.cjs')], directory)
+run(['--test', path.join(root, 'scripts', 'tar-compat.test.cjs')], directory)

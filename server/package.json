@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Shoreline v5 backend API",
   "main": "dist/index.js",
+  "overrides": {
+    "tar@7": "$tar"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
@@ -15,6 +18,7 @@
     "docs:check": "node scripts/generate-openapi.mjs --check"
   },
   "dependencies": {
+    "tar": "file:vendor/tar-compat",
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.2",
     "cors": "^2.8.5",

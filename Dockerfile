@@ -3,6 +3,7 @@ FROM node:24-slim AS client-builder
 WORKDIR /app
 COPY package*.json ./
 COPY server/package*.json ./server/
+COPY server/vendor/tar-compat ./server/vendor/tar-compat
 COPY marketing/package*.json ./marketing/
 RUN ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci
 COPY . .
@@ -13,6 +14,7 @@ FROM node:24-slim AS server-builder
 WORKDIR /app/server
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 COPY server/package*.json ./
+COPY server/vendor/tar-compat ./vendor/tar-compat
 RUN npm ci && npm_config_build_from_source=true npm rebuild sqlite3
 COPY server/ ./
 RUN npm run build && npm prune --omit=dev

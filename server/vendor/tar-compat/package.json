@@ -1,0 +1,9 @@
+{
+  "name": "@shoreline/tar-compat",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.cjs",
+  "dependencies": {
+    "tar-v8": "npm:tar@8.2.3"
+  }
+}
