@@ -31,11 +31,12 @@ async function packageDesktop() {
       fs.mkdirSync(path.dirname(destination), { recursive: true })
       fs.copyFileSync(path.join(root, file), destination)
     }
+    fs.cpSync(path.join(root, 'server/vendor'), path.join(stage, 'server/vendor'), { recursive: true })
     execFileSync(process.execPath, [process.env.npm_execpath, 'ci', '--omit=dev', '--workspaces=false'], {
       cwd: path.join(stage, 'server'),
       stdio: 'inherit',
     })
-    for (const directory of ['server/dist', 'server/vendor', 'dist/app']) {
+    for (const directory of ['server/dist', 'dist/app']) {
       fs.cpSync(path.join(root, directory), path.join(stage, directory), { recursive: true })
     }
     const platform = process.platform === 'win32' ? Platform.WINDOWS : Platform.LINUX

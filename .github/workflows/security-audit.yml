@@ -11,6 +11,7 @@ jobs:
   npm-audit:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         path: ['.', 'server']
     defaults:
