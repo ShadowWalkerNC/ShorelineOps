@@ -19,6 +19,9 @@ eframe = { version = "0.37.0", default-features = false, features = [
     "wayland",
     "x11",
 ] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+shorelineops-core = { path = "../core" }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 eframe = { version = "0.37.0", default-features = false, features = ["accesskit"] }

@@ -1,3 +1,4 @@
+pub mod clinical;
 pub mod paper;
 
 use std::collections::{BTreeMap, BTreeSet};
